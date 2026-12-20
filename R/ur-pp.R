@@ -35,10 +35,10 @@ ur.pp <- function(x, type=c("Z-alpha", "Z-tau"), model=c("constant", "trend"), l
     myy <- (1/n^2)*sum(y^2)
     mty <- (n^(-5/2))*(t(1:n)%*%y)
     my <- (n^(-3/2))*sum(y)
-    idx <- 1:lmax
-    coprods <- sapply(idx, function(l) t(res[-c(1:l)])%*%(res[-c((n-l+1):n)]))
+    idx <- seq_len(lmax)
+    coprods <- vapply(idx, function(l) t(res[-c(1:l)])%*%(res[-c((n-l+1):n)]), numeric(1))
     weights <- 1 - idx/(lmax+1)
-    sig <- s + (2/n)*(t(weights)%*%coprods)
+    sig <- s + (2/n)*sum(weights*coprods)
     lambda <- 0.5*(sig-s)
     lambda.prime <- lambda/sig
     M <- (1-n^(-2))*myy - 12*mty^2 + 12*(1 + 1/n)*mty*my - (4 + 6/n + 2/n^2)*my^2
@@ -67,10 +67,10 @@ ur.pp <- function(x, type=c("Z-alpha", "Z-tau"), model=c("constant", "trend"), l
     myybar <- (1/n^2)*sum((y-mean(y))^2)
     myy <- (1/n^2)*sum(y^2)
     my <- (n^(-3/2))*sum(y)
-    idx <- 1:lmax
-    coprods <- sapply(idx, function(l) t(res[-c(1:l)])%*%(res[-c((n-l+1):n)]))
+    idx <- seq_len(lmax)
+    coprods <- vapply(idx, function(l) t(res[-c(1:l)])%*%(res[-c((n-l+1):n)]), numeric(1))
     weights <- 1 - idx/(lmax+1)
-    sig <- s + (2/n)*(t(weights)%*%coprods)
+    sig <- s + (2/n)*sum(weights*coprods)
     lambda <- 0.5*(sig-s)
     lambda.prime <- lambda/sig
     my.stat <- sqrt(s/sig)*my.tstat + lambda.prime*sqrt(sig)*my/(sqrt(myy)*sqrt(myybar))
